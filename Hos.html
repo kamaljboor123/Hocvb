@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف الرقم السري</title>
+    <style>
+        :root {
+            --primary-color: #fdbb2d;
+            --secondary-color: #b21f1f;
+            --dark-color: #1a2a6c;
+            --light-color: #ffffff;
+            --bg-gradient: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+            color: var(--light-color);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .timer {
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .time-up {
+            color: #ff4d4d;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .secret-display {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .secret-box {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .secret-box.revealed {
+            background: var(--primary-color);
+            color: #000;
+            transform: scale(1.1);
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .toggle-btn, .reset-btn {
+            background: var(--dark-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .toggle-btn:hover, .reset-btn:hover {
+            background: #2a3a9c;
+            transform: translateY(-2px);
+        }
+        
+        .input-section {
+            margin-bottom: 15px;
+        }
+        
+        .input-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        input {
+            width: 45px;
+            height: 45px;
+            text-align: center;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            caret-color: transparent;
+        }
+        
+        input:focus {
+            outline: 3px solid var(--primary-color);
+            background: white;
+        }
+        
+        input.active {
+            background: var(--primary-color);
+            color: #000;
+        }
+        
+        #checkBtn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 150px;
+        }
+        
+        #checkBtn:hover:not(:disabled) {
+            background: #d22f2f;
+            transform: translateY(-2px);
+        }
+        
+        #checkBtn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            min-height: 25px;
+            font-size: 1.1rem;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .success {
+            background: rgba(40, 167, 69, 0.3);
+            color: #28a745;
+        }
+        
+        .warning {
+            background: rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+        }
+        
+        .plus {
+            color: #28a745;
+            font-size: 1.3rem;
+            margin: 0 2px;
+        }
+        
+        .minus {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            margin: 0 2px;
+        }
+        
+        .game-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-top: 10px;
+        }
+        
+        .attempts-history {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            flex: 1;
+        }
+        
+        .attempts-history h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        
+        .attempt {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px;
+            margin: 5px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .guess-text {
+            font-weight: bold;
+        }
+        
+        .result-small {
+            font-size: 0.9rem;
+        }
+        
+        .number-pad-section {
+            margin-top: auto;
+        }
+        
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+        
+        .number-pad button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 35px;
+        }
+        
+        .number-pad button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .delete-btn {
+            background: rgba(220, 53, 69, 0.7) !important;
+            grid-column: span 3;
+            font-size: 0.9rem;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(220, 53, 69, 0.9) !important;
+        }
+        
+        /* تحسينات إضافية للجوال */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+                margin-bottom: 10px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .timer {
+                font-size: 1.1rem;
+                min-width: 100%;
+            }
+            
+            input {
+                width: 40px;
+                height: 40px;
+                font-size: 1.3rem;
+            }
+            
+            .secret-box {
+                width: 30px;
+                height: 30px;
+                font-size: 1rem;
+            }
+            
+            .number-pad button {
+                padding: 6px;
+                font-size: 0.9rem;
+                min-height: 30px;
+            }
+            
+            .attempt {
+                font-size: 0.8rem;
+            }
+            
+            .attempts-history {
+                max-height: 150px;
+            }
+        }
+        
+        @media (max-width: 350px) {
+            input {
+                width: 35px;
+                height: 35px;
+                font-size: 1.1rem;
+            }
+            
+            .secret-box {
+                width: 25px;
+                height: 25px;
+                font-size: 0.9rem;
+            }
+            
+            .number-pad button {
+                padding: 5px;
+                font-size: 0.8rem;
+                min-height: 28px;
+            }
+            
+            .attempt {
+                font-size: 0.7rem;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+                margin-bottom: 8px;
+            }
+            
+            .game-header {
+                margin-bottom: 10px;
+            }
+            
+            .input-section {
+                margin-bottom: 10px;
+            }
+            
+            .attempts-history {
+                max-height: 120px;
+                padding: 8px;
+                margin-bottom: 10px;
+            }
+            
+            .number-pad button {
+                padding: 5px;
+                min-height: 25px;
+            }
+        }
+        
+        @media (max-height: 500px) {
+            .attempts-history {
+                max-height: 80px;
+            }
+            
+            .number-pad button {
+                padding: 4px;
+                min-height: 22px;
+                font-size: 0.8rem;
+            }
+            
+            input {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>كشف الرقم السري</h1>
+        
+        <!-- رأس اللعبة - المؤقت والرقم السري -->
+        <div class="game-header">
+            <div id="timer" class="timer">الوقت المتبقي: 10:00</div>
+            <div class="secret-display" id="secretDisplay">
+                <div class="secret-box" data-index="0">?</div>
+                <div class="secret-box" data-index="1">?</div>
+                <div class="secret-box" data-index="2">?</div>
+                <div class="secret-box" data-index="3">?</div>
+            </div>
+        </div>
+        
+        <!-- أزرار التحكم -->
+        <div class="control-buttons">
+            <button class="toggle-btn" onclick="toggleSecret()">إظهار/إخفاء</button>
+            <button class="reset-btn" onclick="resetGame()">رقم جديد</button>
+        </div>
+        
+        <!-- قسم الإدخال والنتيجة -->
+        <div class="input-section">
+            <div class="input-row">
+                <input type="text" id="digit4" placeholder="0" maxlength="1" dir="rtl" readonly autocomplete="off">
+                <input type="text" id="digit3" placeholder="0" maxlength="1" dir="rtl" readonly autocomplete="off">
+                <input type="text" id="digit2" placeholder="0" maxlength="1" dir="rtl" readonly autocomplete="off">
+                <input type="text" id="digit1" placeholder="0" maxlength="1" dir="rtl" readonly autocomplete="off">
+            </div>
+            <button id="checkBtn" onclick="checkGuess()" disabled>تحقق</button>
+            <div id="result" class="result"></div>
+        </div>
+        
+        <!-- المحتوى الرئيسي للعبة -->
+        <div class="game-content">
+            <div class="attempts-history" id="attempts-history">
+                <h3>محاولاتك (0):</h3>
+                <!-- سيتم إضافة المحاولات هنا -->
+            </div>
+            
+            <div class="number-pad-section">
+                <div class="number-pad" id="numberPad">
+                    <button onclick="enterNumber(1)">1</button>
+                    <button onclick="enterNumber(2)">2</button>
+                    <button onclick="enterNumber(3)">3</button>
+                    <button onclick="enterNumber(4)">4</button>
+                    <button onclick="enterNumber(5)">5</button>
+                    <button onclick="enterNumber(6)">6</button>
+                    <button onclick="enterNumber(7)">7</button>
+                    <button onclick="enterNumber(8)">8</button>
+                    <button onclick="enterNumber(9)">9</button>
+                    <button onclick="enterNumber(0)">0</button>
+                    <button class="delete-btn" onclick="deleteNumber()">🗑️ حذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // متغيرات اللعبة
+        let secretNumber = [];
+        let attemptsCount = 0;
+        let attemptsHistory = [];
+        let secretVisible = false;
+        let timeLeft = 600; // 10 دقائق
+        let timerInterval;
+        let timerStarted = false;
+        let activeInput = null;
+        let isNewAttempt = true;
+
+        // توليد الرقم السري عند التحميل
+        window.onload = function() {
+            generateSecret();
+            setupInputs();
+            setActiveInput(document.getElementById('digit1'));
+            updateTimerDisplay();
+            updateAttemptsHistory();
+        };
+
+        function generateSecret() {
+            secretNumber = [];
+            for (let i = 0; i < 4; i++) {
+                secretNumber.push(Math.floor(Math.random() * 10));
+            }
+            hideSecret();
+        }
+
+        function setupInputs() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('click', function() {
+                    setActiveInput(this);
+                });
+                
+                // منع لوحة المفاتيح الافتراضية على الجوال
+                input.addEventListener('focus', function() {
+                    this.blur();
+                });
+            });
+        }
+
+        function setActiveInput(input) {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(inp => inp.classList.remove('active'));
+            input.classList.add('active');
+            activeInput = input;
+            
+            if (isNewAttempt) {
+                clearResult();
+            }
+        }
+
+        function updateCheckButton() {
+            const inputs = document.querySelectorAll('input');
+            const values = Array.from(inputs).map(input => input.value);
+            const checkBtn = document.getElementById('checkBtn');
+            const allFilled = values.every(val => val !== '');
+            checkBtn.disabled = !allFilled;
+        }
+
+        function enterNumber(num) {
+            playClickSound();
+            if (!activeInput) {
+                setActiveInput(document.getElementById('digit1'));
+            }
+            
+            if (isNewAttempt) {
+                clearResult();
+                isNewAttempt = false;
+            }
+            
+            activeInput.value = num;
+            updateCheckButton();
+            
+            if (!timerStarted) {
+                startTimer();
+                timerStarted = true;
+            }
+            
+            const nextInput = activeInput.previousElementSibling;
+            if (nextInput && nextInput.tagName === 'INPUT') {
+                setActiveInput(nextInput);
+            }
+        }
+
+        function deleteNumber() {
+            playClickSound();
+            if (activeInput) {
+                activeInput.value = '';
+                updateCheckButton();
+                
+                const inputs = document.querySelectorAll('input');
+                const allEmpty = Array.from(inputs).every(input => input.value === '');
+                if (allEmpty) {
+                    isNewAttempt = true;
+                    clearResult();
+                }
+            }
+        }
+
+        function playClickSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.type = 'square';
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function clearResult() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+            resultDiv.classList.remove('success', 'warning');
+        }
+
+        function isDuplicateAttempt(guess) {
+            for (let attempt of attemptsHistory) {
+                if (arraysEqual(attempt.guess, guess)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function arraysEqual(arr1, arr2) {
+            if (arr1.length !== arr2.length) return false;
+            for (let i = 0; i < arr1.length; i++) {
+                if (arr1[i] !== arr2[i]) return false;
+            }
+            return true;
+        }
+
+        function checkGuess() {
+            let guess = [
+                parseInt(document.getElementById('digit4').value) || 0,
+                parseInt(document.getElementById('digit3').value) || 0,
+                parseInt(document.getElementById('digit2').value) || 0,
+                parseInt(document.getElementById('digit1').value) || 0
+            ];
+
+            // التحقق من تكرار المحاولة
+            if (isDuplicateAttempt(guess)) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = '⚠️ هذه المحاولة مكررة! حاول برقم مختلف';
+                resultDiv.classList.add('warning');
+                resultDiv.classList.remove('success');
+                
+                // إعداد المحاولة الجديدة
+                const inputs = document.querySelectorAll('input');
+                inputs.forEach(input => input.value = '');
+                updateCheckButton();
+                setActiveInput(document.getElementById('digit1'));
+                isNewAttempt = true;
+                return; // إيقاف التنفيذ هنا
+            }
+
+            attemptsCount++;
+            let bulls = 0;
+            let cows = 0;
+
+            for (let i = 0; i < 4; i++) {
+                if (guess[i] === secretNumber[i]) {
+                    bulls++;
+                }
+            }
+
+            let secretFreq = {};
+            let guessFreq = {};
+            for (let i = 0; i < 4; i++) {
+                if (guess[i] !== secretNumber[i]) {
+                    secretFreq[secretNumber[i]] = (secretFreq[secretNumber[i]] || 0) + 1;
+                    guessFreq[guess[i]] = (guessFreq[guess[i]] || 0) + 1;
+                }
+            }
+
+            for (let num in guessFreq) {
+                if (secretFreq[num]) {
+                    cows += Math.min(guessFreq[num], secretFreq[num]);
+                }
+            }
+
+            attemptsHistory.push({ guess: guess, bulls: bulls, cows: cows });
+            updateAttemptsHistory();
+
+            const resultDiv = document.getElementById('result');
+            if (bulls === 4) {
+                resultDiv.innerHTML = 'مبروك! لقد كشفت الرقم السري! 🎉';
+                resultDiv.classList.add('success');
+                resultDiv.classList.remove('warning');
+                revealSecret();
+                secretVisible = true;
+                stopTimer();
+            } else {
+                let resultText = '';
+                for (let i = 0; i < bulls; i++) {
+                    resultText += '<span class="plus">+</span>';
+                }
+                for (let i = 0; i < cows; i++) {
+                    resultText += '<span class="minus">-</span>';
+                }
+                if (bulls === 0 && cows === 0) {
+                    resultText = 'لا توجد مطابقة';
+                }
+                resultDiv.innerHTML = resultText;
+                resultDiv.classList.remove('success', 'warning');
+            }
+
+            // إعداد المحاولة الجديدة
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => input.value = '');
+            updateCheckButton();
+            setActiveInput(document.getElementById('digit1'));
+            isNewAttempt = true;
+        }
+
+        function updateAttemptsHistory() {
+            const historyDiv = document.getElementById('attempts-history');
+            historyDiv.innerHTML = `<h3>محاولاتك (${attemptsCount}):</h3>`;
+            
+            if (attemptsHistory.length === 0) {
+                historyDiv.innerHTML += '<p>لا توجد محاولات بعد.</p>';
+            } else {
+                attemptsHistory.forEach((attempt, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'attempt';
+
+                    const guessText = document.createElement('div');
+                    guessText.className = 'guess-text';
+                    guessText.textContent = attempt.guess.slice().reverse().join('');
+                    div.appendChild(guessText);
+
+                    const resultSmall = document.createElement('div');
+                    resultSmall.className = 'result-small';
+                    let resultText = '';
+                    for (let i = 0; i < attempt.bulls; i++) {
+                        resultText += '<span class="plus">+</span>';
+                    }
+                    for (let i = 0; i < attempt.cows; i++) {
+                        resultText += '<span class="minus">-</span>';
+                    }
+                    if (attempt.bulls === 0 && attempt.cows === 0) {
+                        resultText = 'لا توجد مطابقة';
+                    }
+                    resultSmall.innerHTML = resultText;
+                    div.appendChild(resultSmall);
+
+                    historyDiv.appendChild(div);
+                });
+            }
+            
+            // التمرير إلى الأسفل لعرض أحدث المحاولات
+            historyDiv.scrollTop = historyDiv.scrollHeight;
+        }
+
+        function revealSecret() {
+            const boxes = document.querySelectorAll('.secret-box');
+            boxes.forEach((box, index) => {
+                box.textContent = secretNumber[index];
+                box.classList.add('revealed');
+            });
+        }
+
+        function hideSecret() {
+            const boxes = document.querySelectorAll('.secret-box');
+            boxes.forEach(box => {
+                box.textContent = '?';
+                box.classList.remove('revealed');
+            });
+        }
+
+        function toggleSecret() {
+            if (secretVisible) {
+                hideSecret();
+                secretVisible = false;
+            } else {
+                revealSecret();
+                secretVisible = true;
+            }
+        }
+
+        function resetGame() {
+            generateSecret();
+            attemptsCount = 0;
+            attemptsHistory = [];
+            secretVisible = false;
+            timeLeft = 600;
+            timerStarted = false;
+            stopTimer();
+            
+            clearResult();
+            isNewAttempt = true;
+            document.getElementById('timer').classList.remove('time-up');
+            updateAttemptsHistory();
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.value = '';
+                input.disabled = false;
+            });
+            updateCheckButton();
+            setActiveInput(document.getElementById('digit1'));
+            updateTimerDisplay();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerDiv = document.getElementById('timer');
+            timerDiv.textContent = `الوقت المتبقي: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function timeUp() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'انتهى الوقت! الرقم السري كان: ' + secretNumber.slice().reverse().join('') + ' 😞';
+            resultDiv.classList.add('success');
+            resultDiv.classList.remove('warning');
+            revealSecret();
+            secretVisible = true;
+            document.getElementById('timer').classList.add('time-up');
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => input.disabled = true);
+            document.getElementById('checkBtn').disabled = true;
+            stopTimer();
+        }
+    </script>
+</body>
+</html>
